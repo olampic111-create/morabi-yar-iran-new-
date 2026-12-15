@@ -1,1 +1,497 @@
 
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مربی یار ایران | پلتفرم جامع مربیگری و ورزش</title>
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@13.0.0"></script>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #14b8a6;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Vazirmatn', Tahoma, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.7; padding-bottom: 70px; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff; padding: 0.9rem 1rem;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .brand { font-weight: 800; font-size: 1.1rem; }
+    .user-badge { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+    .role-tag { background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 20px; }
+    .logout-btn { background: #ef4444; color: #fff; border: none; padding: 4px 10px; border-radius: 8px; cursor: pointer; font-size: 0.8rem; }
+
+    /* Containers */
+    .container { max-width: 750px; margin: 1rem auto; padding: 0 1rem; }
+    .card { background: var(--card); border-radius: 14px; padding: 1.2rem; margin-bottom: 1rem; box-shadow: 0 3px 12px rgba(0,0,0,0.06); }
+    h2 { font-size: 1.15rem; color: var(--primary); margin-bottom: 0.8rem; }
+    h3 { font-size: 1rem; margin-bottom: 0.5rem; }
+    label { display: block; font-size: 0.85rem; margin: 0.5rem 0 0.2rem; font-weight: 600; }
+    input, select, textarea {
+      width: 100%; padding: 0.65rem; border: 1px solid #cbd5e1; border-radius: 10px;
+      font-family: inherit; font-size: 0.95rem; background: #fff;
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 0.7rem 1.2rem;
+      border-radius: 10px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 0.8rem;
+      transition: 0.2s;
+    }
+    .btn:hover { background: #0d9488; }
+    .btn-accent { background: var(--accent); }
+    .btn-accent:hover { background: #d97706; }
+    .btn-sm { width: auto; padding: 0.4rem 0.8rem; font-size: 0.8rem; margin-top: 0; }
+    .btn-danger { background: var(--danger); }
+    .btn-success { background: var(--success); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 0.5rem 1rem; background: #fff; position: sticky; top: 54px; z-index: 40; border-bottom: 1px solid #e2e8f0; }
+    .tab-btn {
+      background: #f1f5f9; border: none; padding: 0.5rem 0.9rem; border-radius: 20px;
+      font-size: 0.85rem; cursor: pointer; white-space: nowrap; font-weight: 600; color: var(--muted);
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    /* Auth Tabs */
+    .auth-tabs { display: flex; margin-bottom: 1rem; border-bottom: 2px solid #e2e8f0; }
+    .auth-tab { flex: 1; text-align: center; padding: 0.6rem; cursor: pointer; font-weight: bold; color: var(--muted); }
+    .auth-tab.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+
+    /* Lists & Badges */
+    .item {
+      border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.8rem; margin-bottom: 0.7rem;
+      background: #f8fafc;
+    }
+    .badge { display: inline-block; font-size: 0.72rem; padding: 2px 8px; border-radius: 12px; font-weight: bold; }
+    .badge-pending { background: #fef3c7; color: #b45309; }
+    .badge-verified { background: #dcfce7; color: #15803d; }
+    .badge-rejected { background: #fee2e2; color: #b91c1c; }
+
+    /* Gallery */
+    .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; margin-top: 0.8rem; }
+    .gallery img { width: 100%; height: 110px; object-fit: cover; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .photo-meta { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 3px; }
+
+    .alert { padding: 0.7rem; border-radius: 10px; font-size: 0.85rem; margin-bottom: 0.8rem; background: #e0f2fe; color: #0369a1; }
+    .demo-box { background: #f8fafc; border: 1px dashed #94a3b8; font-size: 0.8rem; padding: 0.7rem; border-radius: 10px; margin-top: 1rem; }
+  </style>
+</head>
+<body>
+
+<header id="app-header" class="hidden">
+  <div class="brand">🏆 مربی یار ایران</div>
+  <div class="user-badge">
+    <span id="header-name"></span>
+    <span id="header-role" class="role-tag"></span>
+    <button class="logout-btn" onclick="logout()">خروج</button>
+  </div>
+</header>
+
+<!-- صفحه ورود / ثبت نام -->
+<div id="auth-screen" class="container">
+  <div class="card" style="margin-top: 2rem;">
+    <div style="text-align:center; margin-bottom:1rem;">
+      <h1 style="color:var(--primary); font-size:1.4rem;">مربی یار ایران</h1>
+      <p style="font-size:0.85rem; color:var(--muted);">پلتفرم مستقل مربیگری، برنامه تمرینی و تغذیه</p>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">ورود</div>
+      <div class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">ثبت‌نام</div>
+    </div>
+
+    <!-- فرم ورود -->
+    <div id="form-login">
+      <label>ایمیل</label>
+      <input type="email" id="login-email" placeholder="example@mail.com" />
+      <label>رمز عبور</label>
+      <input type="password" id="login-pass" placeholder="••••••" />
+      <button class="btn" onclick="handleLogin()">ورود به حساب</button>
+      <div class="demo-box">
+        <b>حساب‌های نمونه برای تست سریع:</b><br>
+        مدیر کل: <code>admin@morabi.ir</code> / <code>123456</code><br>
+        مربی: <code>coach@morabi.ir</code> / <code>123456</code><br>
+        ورزشکار: <code>athlete@morabi.ir</code> / <code>123456</code>
+      </div>
+    </div>
+
+    <!-- فرم ثبت‌نام -->
+    <div id="form-register" class="hidden">
+      <label>نام و نام خانوادگی</label>
+      <input type="text" id="reg-name" placeholder="مثلاً علی رضایی" />
+      <label>ایمیل</label>
+      <input type="email" id="reg-email" placeholder="example@mail.com" />
+      <label>رمز عبور</label>
+      <input type="password" id="reg-pass" placeholder="حداقل ۶ کاراکتر" />
+      <label>نقش شما</label>
+      <select id="reg-role">
+        <option value="athlete">ورزشکار</option>
+        <option value="coach">مربی (نیازمند تأیید مدیر)</option>
+      </select>
+      <button class="btn btn-accent" onclick="handleRegister()">ثبت‌نام و ورود</button>
+    </div>
+  </div>
+</div>
+
+<!-- نوار تب‌های داشبورد -->
+<div id="app-tabs" class="tabs hidden"></div>
+
+<!-- محتوای اصلی -->
+<div id="main-content" class="container hidden"></div>
+
+<script>
+  /*** ذخیره‌سازی محلی + ساختار پایگاه‌داده ***/
+  const DB_KEY = 'morabi_yar_iran_v2';
+
+  function loadDB() {
+    let db = localStorage.getItem(DB_KEY);
+    if (!db) {
+      db = {
+        users: [
+          { id: 'u1', name: 'مدیر سیستم', email: 'admin@morabi.ir', pass: '123456', role: 'admin', status: 'verified' },
+          { id: 'u2', name: 'استاد محمدی', email: 'coach@morabi.ir', pass: '123456', role: 'coach', status: 'verified' },
+          { id: 'u3', name: 'سارا احمدی', email: 'athlete@morabi.ir', pass: '123456', role: 'athlete', status: 'verified', coachId: 'u2' }
+        ],
+        plans: [
+          { id: 'p1', coachId: 'u2', athleteId: 'u3', type: 'workout', title: 'برنامه ۳ روزه بالاتنه و پایین‌تنه', content: 'شنبه: سینه و پشت - ۴ ست پرس سینه\nدوشنبه: پا و شکم\nچهارشنبه: سرشانه و بازو' },
+          { id: 'p2', coachId: 'u2', athleteId: 'u3', type: 'nutrition', title: 'رژیم افزایش حجم تمیز', content: 'صبحانه: ۳ تخم‌مرغ + نان سبوس‌دار\nناهار: ۱۵۰ گرم سینه مرغ + برنج\nمیان‌وعده: ماست و گردو' }
+        ],
+        photos: [],
+        appwrite: { endpoint: '', projectId: '', enabled: false }
+      };
+      saveDB(db);
+    }
+    return JSON.parse(db);
+  }
+
+  function saveDB(db) {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+  }
+
+  let db = loadDB();
+  let currentUser = JSON.parse(localStorage.getItem('morabi_current_user') || 'null');
+  let activeTab = '';
+
+  /* --- توابع احراز هویت --- */
+  function switchAuthTab(t) {
+    document.getElementById('tab-login').classList.toggle('active', t === 'login');
+    document.getElementById('tab-register').classList.toggle('active', t === 'register');
+    document.getElementById('form-login').classList.toggle('hidden', t !== 'login');
+    document.getElementById('form-register').classList.toggle('hidden', t !== 'register');
+  }
+
+  function handleRegister() {
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const pass = document.getElementById('reg-pass').value.trim();
+    const role = document.getElementById('reg-role').value;
+
+    if (!name || !email || !pass) return alert('لطفاً همه فیلدها را پر کنید.');
+    if (db.users.some(u => u.email === email)) return alert('این ایمیل قبلاً ثبت شده است.');
+
+    const newUser = {
+      id: 'u' + Date.now(),
+      name, email, pass, role,
+      status: role === 'coach' ? 'pending' : 'verified',
+      coachId: null
+    };
+    db.users.push(newUser);
+    saveDB(db);
+    loginUser(newUser);
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass = document.getElementById('login-pass').value.trim();
+    const user = db.users.find(u => u.email === email && u.pass === pass);
+    if (!user) return alert('ایمیل یا رمز عبور اشتباه است.');
+    loginUser(user);
+  }
+
+  function loginUser(user) {
+    currentUser = user;
+    localStorage.setItem('morabi_current_user', JSON.stringify(user));
+    renderApp();
+  }
+
+  function logout() {
+    currentUser = null;
+    localStorage.removeItem('morabi_current_user');
+    document.getElementById('app-header').classList.add('hidden');
+    document.getElementById('app-tabs').classList.add('hidden');
+    document.getElementById('main-content').classList.add('hidden');
+    document.getElementById('auth-screen').classList.remove('hidden');
+  }
+
+  /* --- رندر اصلی بر اساس نقش --- */
+  function renderApp() {
+    if (!currentUser) return logout();
+    // بروزرسانی اطلاعات کاربر از دیتابیس
+    currentUser = db.users.find(u => u.id === currentUser.id) || currentUser;
+
+    document.getElementById('auth-screen').classList.add('hidden');
+    document.getElementById('app-header').classList.remove('hidden');
+    document.getElementById('app-tabs').classList.remove('hidden');
+    document.getElementById('main-content').classList.remove('hidden');
+
+    document.getElementById('header-name').innerText = currentUser.name;
+    const roleNames = { admin: 'مدیر کل', coach: 'مربی', athlete: 'ورزشکار' };
+    document.getElementById('header-role').innerText = roleNames[currentUser.role];
+
+    const tabs = [];
+    if (currentUser.role === 'coach') {
+      tabs.push({ id: 'coach-plans', label: 'برنامه‌ها و ورزشکاران' });
+      tabs.push({ id: 'coach-create', label: '➕ برنامه جدید' });
+      tabs.push({ id: 'coach-gallery', label: 'گالری پیشرفت' });
+    } else if (currentUser.role === 'athlete') {
+      tabs.push({ id: 'athlete-plans', label: 'برنامه‌های من' });
+      tabs.push({ id: 'athlete-gallery', label: '📸 عکس‌های پیشرفت' });
+    } else if (currentUser.role === 'admin') {
+      tabs.push({ id: 'admin-verify', label: 'تأیید مربیان' });
+      tabs.push({ id: 'admin-users', label: 'مدیریت کاربران' });
+      tabs.push({ id: 'admin-appwrite', label: 'تنظیمات Appwrite' });
+    }
+
+    if (!tabs.some(t => t.id === activeTab)) activeTab = tabs[0].id;
+
+    const tabsEl = document.getElementById('app-tabs');
+    tabsEl.innerHTML = tabs.map(t =>
+      `<button class="tab-btn ${t.id === activeTab ? 'active' : ''}" onclick="setTab('${t.id}')">${t.label}</button>`
+    ).join('');
+
+    renderContent();
+  }
+
+  function setTab(id) {
+    activeTab = id;
+    renderApp();
+  }
+
+  function renderContent() {
+    const el = document.getElementById('main-content');
+    if (currentUser.role === 'coach') renderCoach(el);
+    else if (currentUser.role === 'athlete') renderAthlete(el);
+    else if (currentUser.role === 'admin') renderAdmin(el);
+  }
+
+  /* --- داشبورد مربی --- */
+  function renderCoach(el) {
+    const statusHtml = currentUser.status === 'pending'
+      ? `<div class="alert" style="background:#fef3c7;color:#b45309;">⏳ حساب مربی شما در انتظار تأیید توسط مدیر کل است. تا زمان تأیید، نشان «تأیید نشده» نمایش داده می‌شود.</div>`
+      : currentUser.status === 'rejected'
+      ? `<div class="alert" style="background:#fee2e2;color:#b91c1c;">❌ حساب مربی شما رد شده است.</div>`
+      : `<div class="alert" style="background:#dcfce7;color:#15803d;">✅ حساب مربی شما توسط مدیر تأیید شده است.</div>`;
+
+    if (activeTab === 'coach-plans') {
+      const myPlans = db.plans.filter(p => p.coachId === currentUser.id);
+      const athletes = db.users.filter(u => u.role === 'athlete');
+      el.innerHTML = `
+        ${statusHtml}
+        <div class="card">
+          <h2>برنامه‌های ثبت‌شده شما</h2>
+          ${myPlans.length ? myPlans.map(p => {
+            const ath = db.users.find(u => u.id === p.athleteId);
+            return `<div class="item">
+              <b>${p.title}</b> <span class="badge badge-verified">${p.type === 'workout' ? 'تمرینی' : 'تغذیه'}</span>
+              <div style="font-size:0.8rem;color:var(--muted);">ورزشکار: ${ath ? ath.name : 'نامشخص'}</div>
+              <pre style="white-space:pre-wrap;font-size:0.85rem;margin-top:0.4rem;">${p.content}</pre>
+            </div>`;
+          }).join('') : '<p style="color:var(--muted);font-size:0.9rem;">هنوز برنامه‌ای نساخته‌اید.</p>'}
+        </div>
+      `;
+    } else if (activeTab === 'coach-create') {
+      const athletes = db.users.filter(u => u.role === 'athlete');
+      el.innerHTML = `
+        <div class="card">
+          <h2>ساخت برنامه تمرینی / تغذیه جدید</h2>
+          <label>انتخاب ورزشکار</label>
+          <select id="plan-athlete">
+            ${athletes.map(a => `<option value="${a.id}">${a.name} (${a.email})</option>`).join('')}
+          </select>
+          <label>نوع برنامه</label>
+          <select id="plan-type">
+            <option value="workout">برنامه تمرینی</option>
+            <option value="nutrition">برنامه غذایی / تغذیه</option>
+          </select>
+          <label>عنوان برنامه</label>
+          <input type="text" id="plan-title" placeholder="مثلاً برنامه ۴ روزه حجم" />
+          <label>جزئیات برنامه</label>
+          <textarea id="plan-content" placeholder="جزئیات حرکات، ست‌ها، وعده‌ها..."></textarea>
+          <button class="btn" onclick="createPlan()">ذخیره و ارسال به ورزشکار</button>
+        </div>
+      `;
+    } else if (activeTab === 'coach-gallery') {
+      el.innerHTML = `
+        <div class="card">
+          <h2>گالری عکس‌های پیشرفت ورزشکاران</h2>
+          ${renderPhotosHtml(null)}
+        </div>
+      `;
+    }
+  }
+
+  function createPlan() {
+    const athleteId = document.getElementById('plan-athlete').value;
+    const type = document.getElementById('plan-type').value;
+    const title = document.getElementById('plan-title').value.trim();
+    const content = document.getElementById('plan-content').value.trim();
+    if (!title || !content) return alert('عنوان و متن برنامه را وارد کنید.');
+
+    db.plans.push({ id: 'p' + Date.now(), coachId: currentUser.id, athleteId, type, title, content });
+    saveDB(db);
+    alert('برنامه با موفقیت ذخیره شد.');
+    setTab('coach-plans');
+  }
+
+  /* --- داشبورد ورزشکار --- */
+  function renderAthlete(el) {
+    if (activeTab === 'athlete-plans') {
+      const myPlans = db.plans.filter(p => p.athleteId === currentUser.id);
+      el.innerHTML = `
+        <div class="card">
+          <h2>برنامه‌های تمرینی و تغذیه من</h2>
+          ${myPlans.length ? myPlans.map(p => `
+            <div class="item">
+              <b>${p.title}</b> <span class="badge badge-verified">${p.type === 'workout' ? 'تمرینی' : 'تغذیه'}</span>
+              <pre style="white-space:pre-wrap;font-size:0.85rem;margin-top:0.5rem;">${p.content}</pre>
+            </div>
+          `).join('') : '<p style="color:var(--muted);font-size:0.9rem;">هنوز برنامه‌ای برای شما ثبت نشده است.</p>'}
+        </div>
+      `;
+    } else if (activeTab === 'athlete-gallery') {
+      el.innerHTML = `
+        <div class="card">
+          <h2>افزودن عکس پیشرفت</h2>
+          <label>انتخاب عکس (از گالری موبایل)</label>
+          <input type="file" id="photo-input" accept="image/*" />
+          <label>توضیح کوتاه (مثلاً هفته ۴)</label>
+          <input type="text" id="photo-caption" placeholder="مثلاً هفته چهارم تمرین" />
+          <button class="btn" onclick="uploadPhoto()">ثبت در گالری پیشرفت</button>
+        </div>
+        <div class="card">
+          <h2>گالری عکس‌های من</h2>
+          ${renderPhotosHtml(currentUser.id)}
+        </div>
+      `;
+    }
+  }
+
+  function uploadPhoto() {
+    const fileInput = document.getElementById('photo-input');
+    const caption = document.getElementById('photo-caption').value.trim() || 'بدون توضیح';
+    if (!fileInput.files.length) return alert('لطفاً یک عکس انتخاب کنید.');
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      db.photos.push({
+        id: 'ph' + Date.now(),
+        athleteId: currentUser.id,
+        caption,
+        date: new Date().toLocaleDateString('fa-IR'),
+        dataUrl: e.target.result
+      });
+      saveDB(db);
+      renderContent();
+      alert('عکس با موفقیت در گالری پیشرفت ثبت شد.');
+    };
+    reader.readAsDataURL(fileInput.files[0]);
+  }
+
+  function renderPhotosHtml(filterAthleteId) {
+    const list = filterAthleteId
+      ? db.photos.filter(p => p.athleteId === filterAthleteId)
+      : db.photos;
+
+    if (!list.length) return '<p style="color:var(--muted);font-size:0.9rem;">هیچ عکسی ثبت نشده است.</p>';
+    return `<div class="gallery">
+      ${list.map(p => {
+        const ath = db.users.find(u => u.id === p.athleteId);
+        return `<div>
+          <img src="${p.dataUrl}" alt="progress" />
+          <div class="photo-meta">${p.caption}<br>${filterAthleteId ? p.date : (ath ? ath.name : '')}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }
+
+  /* --- داشبورد مدیر کل --- */
+  function renderAdmin(el) {
+    if (activeTab === 'admin-verify') {
+      const coaches = db.users.filter(u => u.role === 'coach');
+      el.innerHTML = `
+        <div class="card">
+          <h2>تأیید صلاحیت مربیان</h2>
+          ${coaches.length ? coaches.map(c => `
+            <div class="item">
+              <b>${c.name}</b> (${c.email})
+              <span class="badge ${c.status === 'verified' ? 'badge-verified' : c.status === 'rejected' ? 'badge-rejected' : 'badge-pending'}">
+                ${c.status === 'verified' ? 'تأیید شده' : c.status === 'rejected' ? 'رد شده' : 'در انتظار تأیید'}
+              </span>
+              <div style="margin-top:0.5rem; display:flex; gap:8px;">
+                <button class="btn btn-sm btn-success" onclick="setCoachStatus('${c.id}','verified')">تأیید</button>
+                <button class="btn btn-sm btn-danger" onclick="setCoachStatus('${c.id}','rejected')">رد</button>
+              </div>
+            </div>
+          `).join('') : '<p>مربی‌ای ثبت نشده است.</p>'}
+        </div>
+      `;
+    } else if (activeTab === 'admin-users') {
+      el.innerHTML = `
+        <div class="card">
+          <h2>لیست کاربران پلتفرم (${db.users.length} نفر)</h2>
+          ${db.users.map(u => `
+            <div class="item">
+              <b>${u.name}</b> - <span style="font-size:0.8rem;color:var(--muted);">${u.email}</span>
+              <div style="font-size:0.8rem;">نقش: ${u.role === 'admin' ? 'مدیر' : u.role === 'coach' ? 'مربی' : 'ورزشکار'}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else if (activeTab === 'admin-appwrite') {
+      el.innerHTML = `
+        <div class="card">
+          <h2>اتصال به بک‌اند Appwrite</h2>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.6rem;">
+            این نسخه به صورت پیش‌فرض با حافظه مرورگر کار می‌کند. برای اتصال به سرور واقعی Appwrite اطلاعات پروژه خود را وارد کنید.
+          </p>
+          <label>Appwrite Endpoint (مثلاً https://cloud.appwrite.io/v1)</label>
+          <input type="text" id="aw-endpoint" value="${db.appwrite.endpoint}" placeholder="https://cloud.appwrite.io/v1" />
+          <label>Project ID</label>
+          <input type="text" id="aw-project" value="${db.appwrite.projectId}" placeholder="project-id" />
+          <button class="btn" onclick="saveAppwriteConfig()">ذخیره تنظیمات</button>
+        </div>
+      `;
+    }
+  }
+
+  function setCoachStatus(id, status) {
+    const u = db.users.find(x => x.id === id);
+    if (u) { u.status = status; saveDB(db); renderContent(); }
+  }
+
+  function saveAppwriteConfig() {
+    db.appwrite.endpoint = document.getElementById('aw-endpoint').value.trim();
+    db.appwrite.projectId = document.getElementById('aw-project').value.trim();
+    saveDB(db);
+    alert('تنظیمات Appwrite ذخیره شد.');
+  }
+
+  /* شروع */
+  if (currentUser) renderApp();
+</script>
+</body>
+</html>
